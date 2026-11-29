@@ -69,3 +69,7 @@ Countries: `in`, `us`, `gb`, `ca`, `au`. Sections: general, business, technology
 Vercel builds `main` with `npm run build`. No environment variables are required. The canonical website is `https://news-api-live.vercel.app`.
 
 Article text and photography belong to their original publishers. External links open the original reports; publisher access restrictions may apply. Fonts are distributed under their included open font licenses.
+
+## Author
+
+Built by **Pranav PK** (`@pranav256`) — [Portfolio](https://pranav256.vercel.app) · [GitHub](https://github.com/pranav256)
