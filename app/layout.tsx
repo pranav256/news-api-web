@@ -49,8 +49,9 @@ export const metadata: Metadata = {
   title: { default: 'news-api — The world, in plain JSON.', template: '%s · news-api' },
   description,
   applicationName: 'news-api',
-  authors: [{ name: 'Pranav', url: 'https://github.com/pranav256' }],
-  creator: 'Pranav',
+  authors: [{ name: 'Pranav PK (@pranav256)', url: 'https://pranav256.vercel.app' }],
+  creator: 'Pranav PK (@pranav256)',
+  keywords: ['news-api', 'free news api', 'open source json news', 'Pranav PK', 'pranav256'],
   alternates: { canonical: origin },
   openGraph: {
     title: 'The world, in plain JSON.',
@@ -79,7 +80,14 @@ const structuredData = {
   name: 'news-api',
   url: origin,
   description,
-  author: { '@type': 'Person', name: 'Pranav', url: 'https://github.com/pranav256' },
+  author: {
+    '@type': 'Person',
+    '@id': 'https://pranav256.vercel.app/#person',
+    name: 'Pranav PK',
+    alternateName: 'pranav256',
+    url: 'https://pranav256.vercel.app',
+    sameAs: ['https://github.com/pranav256'],
+  },
 };
 const themeScript = `(function(){try{var t=localStorage.getItem('news-theme');document.documentElement.classList.toggle('dark',t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){document.documentElement.classList.toggle('dark',matchMedia('(prefers-color-scheme: dark)').matches)}})();`;
 

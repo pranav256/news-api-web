@@ -332,12 +332,12 @@ export default function NewsPortal() {
             </a>
             <p>Public news. A shared resource.</p>
             <a
-              href="https://github.com/pranav256"
+              href="https://pranav256.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
               className="text-link"
             >
-              Built by Pranav <ArrowUpRight size={14} />
+              Built by Pranav PK <ArrowUpRight size={14} />
             </a>
           </div>
           <div className="footer-links">
