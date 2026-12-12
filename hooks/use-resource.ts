@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface Resource<T> {
-  url: string;
+  url: string | null;
   data: T | null;
   loading: boolean;
   error: string | null;
   checkedAt: string | null;
 }
 
-export function useResource<T>(url: string, parse: (value: unknown) => T, interval: number) {
+export function useResource<T>(url: string | null, parse: (value: unknown) => T, interval: number) {
   const [resource, setResource] = useState<Resource<T>>({
     url,
     data: null,
@@ -20,6 +20,7 @@ export function useResource<T>(url: string, parse: (value: unknown) => T, interv
   });
   const refreshRef = useRef<() => void>(() => {});
   useEffect(() => {
+    if (!url) return;
     let alive = true;
     let controller: AbortController | null = null;
     let sequence = 0;
@@ -38,7 +39,7 @@ export function useResource<T>(url: string, parse: (value: unknown) => T, interv
         loading: true,
       }));
       try {
-        const response = await fetch(url, { signal, cache: 'no-store' });
+        const response = await fetch(url, { signal });
         if (!response.ok) throw new Error('Feed unavailable');
         const data = parse(await response.json());
         if (alive && request === sequence)
@@ -71,12 +72,14 @@ export function useResource<T>(url: string, parse: (value: unknown) => T, interv
       if (document.visibilityState === 'visible') void refresh();
     };
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onVisible);
     return () => {
       alive = false;
       sequence++;
       controller?.abort();
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onVisible);
     };
   }, [url, parse, interval]);
   const refresh = useCallback(() => refreshRef.current(), []);

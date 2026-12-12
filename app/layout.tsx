@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import './globals.css';
+import './site.css';
 
 const inter = localFont({
   src: '../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
@@ -33,14 +33,14 @@ const mono = localFont({
 });
 const origin = 'https://news-api-live.vercel.app';
 const description =
-  'Read the latest news from India, the US, the UK, Canada and Australia. Build with 35 free public JSON feeds, scheduled every 30 minutes. No API key required.';
+  'Build with 40 free public JSON news feeds from India, the US, the UK, Canada and Australia, including combined top stories. Hourly refresh target. No API key required.';
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f4ee' },
-    { media: '(prefers-color-scheme: dark)', color: '#1b1e1b' },
+    { media: '(prefers-color-scheme: light)', color: '#d8d8d8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0d0f' },
   ],
 };
 

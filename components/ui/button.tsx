@@ -1,26 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 import { focusRing, primaryFill } from './_shared';
 
-/**
- * Cream editorial Button on a Base UI button: a flat block with a 0.5rem
- * corner.
- *
- * Type is the clean sans at medium weight. The primary is flat terracotta
- * with white type; hover deepens it and nothing else moves. The secondary is
- * an oat block, the outline a cream block behind a warm hairline, and the
- * solid variant is the warm ink block. A disabled button drops to an oat
- * well with faint type, whether the element is a native button or a link
- * rendered through `render`.
- */
 const buttonVariants = cva(
   [
-    'inline-flex max-w-full shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap',
+    'inline-flex max-w-full shrink-0 select-none items-center justify-center gap-2 whitespace-normal',
     'rounded-md font-medium',
     'transition-[background-color,color,border-color] duration-fast ease-out',
     focusRing,
@@ -43,9 +31,9 @@ const buttonVariants = cva(
         link: 'h-auto rounded-sm px-0 text-(--primary-text) underline-offset-4 hover:underline',
       },
       size: {
-        sm: 'h-8 px-3 text-sm',
-        default: 'h-9 px-4 text-[0.9375rem]',
-        lg: 'h-11 px-5 text-base',
+        sm: 'min-h-8 px-3 py-1.5 text-sm',
+        default: 'min-h-9 px-4 py-2 text-[0.9375rem]',
+        lg: 'min-h-11 px-5 py-2.5 text-base',
         icon: 'size-9 px-0',
         'icon-sm': 'size-8 px-0',
         'icon-lg': 'size-11 px-0',
@@ -58,40 +46,15 @@ const buttonVariants = cva(
   },
 );
 
-/** Props for the Base UI Button. `asChild` turns a single child element into the button. */
 export interface ButtonProps
-  extends Omit<ButtonPrimitive.Props, 'className'>,
-    VariantProps<typeof buttonVariants> {
-  className?: string;
-  /**
-   * Renders the single child element as the button, for callers written
-   * against the Radix API (`<Button asChild><a href="…" /></Button>`).
-   * Base UI composes through `render`, so the child becomes that element.
-   */
-  asChild?: boolean;
-}
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, children, ...props }, ref) => {
+  ({ className, variant, size, type = 'button', ...props }, ref) => {
     const classes = cn(buttonVariants({ variant, size, className }));
 
-    if (asChild && React.isValidElement(children)) {
-      return (
-        <ButtonPrimitive
-          ref={ref}
-          data-slot="button"
-          className={classes}
-          nativeButton={false}
-          {...props}
-          render={children}
-        />
-      );
-    }
-
     return (
-      <ButtonPrimitive ref={ref} data-slot="button" className={classes} {...props}>
-        {children}
-      </ButtonPrimitive>
+      <button ref={ref} type={type} data-slot="button" className={classes} {...props} />
     );
   },
 );

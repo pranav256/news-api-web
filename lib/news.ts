@@ -8,6 +8,7 @@ export const COUNTRIES = [
   { code: 'au', name: 'Australia', short: 'AU' },
 ] as const;
 export const CATEGORIES = [
+  'all',
   'general',
   'business',
   'technology',
@@ -68,13 +69,13 @@ const count = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 const date = (value: unknown) =>
   typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : null;
-export const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+export const label = (value: string) => value === 'all' ? 'Top stories' : value.charAt(0).toUpperCase() + value.slice(1);
 export const countryName = (code: Country) =>
   COUNTRIES.find((country) => country.code === code)!.name;
 export function safeUrl(value: unknown): string | null {
   try {
     const url = new URL(text(value));
-    return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
   } catch {
     return null;
   }
@@ -82,6 +83,7 @@ export function safeUrl(value: unknown): string | null {
 
 function plainText(value: unknown): string {
   const source = text(value);
+  if (!/[<&]/.test(source)) return source;
   if (typeof DOMParser !== 'undefined')
     return new DOMParser().parseFromString(source, 'text/html').body.textContent?.trim() ?? '';
   return source.replace(/<[^>]*>/g, '').trim();
@@ -92,7 +94,7 @@ const excludedTopics =
 
 export function parseNews(value: unknown): NewsFeed {
   const data = object(value);
-  if (!Array.isArray(data.articles)) throw new Error('The feed response could not be read.');
+  if (data.status === 'error' || !Array.isArray(data.articles)) throw new Error('The feed response could not be read.');
   const seen = new Set<string>();
   const previewArticles: Record<string, unknown>[] = [];
   const articles = data.articles.flatMap((item: unknown): Article[] => {
@@ -202,7 +204,7 @@ export function readSelection(search: string): Selection {
   const category = params.get('category');
   return {
     country: COUNTRIES.some((item) => item.code === country) ? (country as Country) : 'in',
-    category: CATEGORIES.includes(category as Category) ? (category as Category) : 'general',
+    category: CATEGORIES.includes(category as Category) ? (category as Category) : 'all',
     format: params.get('format') === 'rich' ? 'rich' : 'simple',
   };
 }

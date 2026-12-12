@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -18,8 +17,6 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
   className?: string;
 }) {
-  const id = useId();
-  const reduced = useReducedMotion();
   return (
     <div className={`segmented ${className}`} role="group" aria-label={label}>
       {options.map((option) => (
@@ -31,13 +28,7 @@ export function Segmented<T extends string>({
           className="segment"
         >
           {value === option.value && (
-            <motion.span
-              className="segment-fill"
-              layoutId={id}
-              transition={
-                reduced ? { duration: 0 } : { type: 'spring', stiffness: 430, damping: 38 }
-              }
-            />
+            <span className="segment-fill" />
           )}
           <span className="segment-label">
             {option.prefix && <span className="segment-prefix">{option.prefix}</span>}
@@ -48,15 +39,16 @@ export function Segmented<T extends string>({
     </div>
   );
 }
-
 export function CopyButton({
   value,
   label = 'Copy',
   className = '',
+  disabled = false,
 }: {
   value: string;
   label?: string;
   className?: string;
+  disabled?: boolean;
 }) {
   const [state, setState] = useState<'idle' | 'copied' | 'error'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -80,6 +72,7 @@ export function CopyButton({
         variant="ghost"
         size="lg"
         onClick={copy}
+        disabled={disabled}
         aria-label={state === 'copied' ? 'Copied to clipboard' : label}
       >
         {state === 'copied' ? <Check size={15} /> : <Copy size={15} />}
@@ -134,26 +127,5 @@ export function ThemeToggle() {
     >
       {dark ? <Sun size={18} /> : <Moon size={18} />}
     </Button>
-  );
-}
-
-export function Magnetic({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const reduced = useReducedMotion();
-  return (
-    <span
-      ref={ref}
-      className="magnetic"
-      onPointerMove={(event) => {
-        if (reduced || event.pointerType !== 'mouse' || !ref.current) return;
-        const box = event.currentTarget.getBoundingClientRect();
-        ref.current.style.transform = `translate(${(event.clientX - box.left - box.width / 2) * 0.08}px, ${(event.clientY - box.top - box.height / 2) * 0.12}px)`;
-      }}
-      onPointerLeave={() => {
-        if (ref.current) ref.current.style.transform = '';
-      }}
-    >
-      {children}
-    </span>
   );
 }

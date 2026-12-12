@@ -1,0 +1,13 @@
+Light paper backgrounds: beige-paper-crumpled.webp and beige-paper-crumpled-mobile.webp
+Dark near-black backgrounds: nearblack-paper.webp and nearblack-paper-mobile.webp
+Base: Beige Paper, Subtle Patterns contributors / Atle Mo.
+Source: https://github.com/atlemo/SubtlePatterns/blob/master/beige_paper.png
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+Creases: "Free crumpled paper texture for layers" by Pink Sherbet Photography.
+Source: https://commons.wikimedia.org/wiki/File:Free_crumpled_paper_texture_for_layers_(2978651767).jpg
+License: Creative Commons Attribution 2.0 Generic (CC BY 2.0).
+https://creativecommons.org/licenses/by/2.0/
+Changes: resized, neutralized, blended with Beige Paper, darkened 6%, bounded levels for ink contrast, mirrored edges and WebP encoding. Light mode uses the complete crease treatment (100%).
+Combined derivatives are licensed under CC BY-SA 3.0. No endorsement by the original authors is implied.
+Dark changes: color-mapped the same licensed Beige Paper and photographed creases to near-black with restrained fold contrast, then resized and WebP-encoded for desktop and mobile.

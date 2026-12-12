@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { MotionConfig } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Braces, GitBranch, Github, Globe2, Menu, Rss, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Magnetic, ThemeToggle } from '@/components/controls';
-import { Reader } from '@/components/reader';
+import { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUpRight, GitBranch, Github, Globe2, Menu, Rss, X } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/controls';
+import NewsMark from '@/components/news-mark';
 import { ApiReference } from '@/components/api-reference';
 import FeedHealth from '@/components/feed-health';
 import { useResource } from '@/hooks/use-resource';
@@ -16,7 +15,6 @@ import {
   parseNews,
   parseStatus,
   readSelection,
-  relativeTime,
   STATUS_URL,
   type Selection,
 } from '@/lib/news';
@@ -25,20 +23,19 @@ const navigation = [
   { id: 'docs', name: 'API playground' },
   { id: 'status', name: 'Feed health' },
   { id: 'architecture', name: 'How it works' },
-  { id: 'reader', name: 'Live reader' },
 ];
 
 export default function NewsPortal() {
   const [selection, setSelection] = useState<Selection>({
     country: 'in',
-    category: 'general',
+    category: 'all',
     format: 'simple',
   });
   const [ready, setReady] = useState(false);
   const [now, setNow] = useState(0);
   const [active, setActive] = useState('docs');
   const [menuOpen, setMenuOpen] = useState(false);
-  const news = useResource(endpoint(selection), parseNews, 120000);
+  const news = useResource(ready ? endpoint(selection) : null, parseNews, 120000);
   const health = useResource(STATUS_URL, parseStatus, 60000);
   useEffect(() => {
     const restore = () => setSelection(readSelection(window.location.search));
@@ -74,27 +71,22 @@ export default function NewsPortal() {
   useEffect(() => {
     if (menuOpen) document.querySelector<HTMLAnchorElement>('#primary-navigation a')?.focus();
   }, [menuOpen]);
-  const onSelect = useCallback(
-    (value: Partial<Selection>) => setSelection((previous) => ({ ...previous, ...value })),
-    [],
-  );
-  const feedStatus = health.data?.feeds.find(
-    (feed) => feed.country === selection.country && feed.category === selection.category,
-  );
-  const overdue = Boolean(
-    health.data?.generatedAt && now - Date.parse(health.data.generatedAt) > 6 * 3600000,
-  );
-  const statusHealthy =
-    ['ok', 'success'].includes(health.data?.status ?? '') && !overdue && !health.error;
+  const onSelect = (value: Partial<Selection>) => {
+      const next = { ...selection, ...value };
+      const url = new URL(window.location.href);
+      for (const [key, item] of Object.entries(next)) url.searchParams.set(key, item);
+      window.history.pushState(window.history.state, '', url);
+      setSelection(next);
+  };
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <a href="#docs" className="skip-link">
         Skip to API playground
       </a>
       <header className="site-header">
         <div className="shell header-inner">
           <a href="/" className="wordmark" aria-label="news-api home">
-            <Braces size={25} strokeWidth={1.5} />
+            <NewsMark />
             <span>
               news-api<span className="accent-dot">.</span>
             </span>
@@ -160,17 +152,16 @@ export default function NewsPortal() {
         <section className="hero shell" aria-labelledby="page-title">
           <div className="hero-copy">
             <h1 id="page-title">
-              The world,
+              News moves fast.
               <br />
-              <em>in plain JSON.</em>
+              <em>Build with it.</em>
             </h1>
-            <p>Public news from five countries. No signup or API key.</p>
+            <p>One URL. Five countries. The world’s reporting, ready for your next project. No signup or API key.</p>
             <div className="hero-actions">
-              <Button asChild size="lg" role="link">
-                <a href="#docs">
+                <a href="#docs" className={buttonVariants({ size: 'lg' })}>
                   Explore the API <ArrowDown size={17} aria-hidden="true" />
                 </a>
-              </Button>
+                <a href="https://24x7.vercel.app" target="_blank" rel="noopener noreferrer" className="text-link">Open the reader <ArrowUpRight size={16} /></a>
             </div>
             <div className="hero-facts">
               <div>
@@ -183,41 +174,13 @@ export default function NewsPortal() {
               </div>
               <div>
                 <strong>
-                  30<span>min</span>
+                  1<span>hr</span>
                 </strong>
                 <span>Scheduled refresh</span>
               </div>
             </div>
           </div>
         </section>
-        <div className="edition-band">
-          <div className="shell edition-band-inner">
-            <span>
-              {now
-                ? new Date(now).toLocaleDateString('en-GB', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : 'The open edition'}
-            </span>
-            <div className="coverage-list">
-              {COUNTRIES.map((country) => (
-                <span key={country.code}>{country.name}</span>
-              ))}
-            </div>
-            <a href="#status">
-              <span className={`live-dot ${statusHealthy ? '' : 'warning-dot'}`} />
-              {health.data
-                ? `${overdue ? 'Refresh overdue' : health.data.status === 'partial' ? 'Partial run' : statusHealthy ? 'Last run' : 'Run needs attention'} ${relativeTime(health.data.generatedAt, now)}`
-                : health.error
-                  ? 'Status unavailable'
-                  : 'Checking feed health'}
-              <ArrowUpRight size={14} />
-            </a>
-          </div>
-        </div>
         <div className="shell">
           <ApiReference
             selection={selection}
@@ -225,6 +188,7 @@ export default function NewsPortal() {
             feed={news.data}
             loading={news.loading}
             error={news.error}
+            refresh={news.refresh}
           />
           <FeedHealth
             data={health.data}
@@ -262,7 +226,7 @@ export default function NewsPortal() {
                 <Rss size={23} strokeWidth={1.5} />
                 <div>
                   <h3>Collect from publishers</h3>
-                  <p>GitHub Actions gathers headline and RSS feeds every 30 minutes.</p>
+                  <p>An hourly workflow collects public RSS feeds and selected publisher listings.</p>
                 </div>
               </div>
               <div>
@@ -289,7 +253,7 @@ export default function NewsPortal() {
             </div>
           </section>
         </div>
-        <section className="reference-section" aria-labelledby="reference-title">
+        <section id="reader" className="reference-section" aria-labelledby="reference-title">
           <div className="shell reference-inner">
             <div>
               <h2 id="reference-title">
@@ -299,33 +263,17 @@ export default function NewsPortal() {
               </h2>
               <p>The 24x7 reader saves your reading list in this browser.</p>
             </div>
-            <Magnetic>
-              <Button asChild size="lg">
-                <a href="https://24x7.vercel.app" target="_blank" rel="noopener noreferrer">
+                <a href="https://24x7.vercel.app" className={buttonVariants({ size: 'lg' })} target="_blank" rel="noopener noreferrer">
                   Open the 24x7 reader <ArrowUpRight size={18} />
                 </a>
-              </Button>
-            </Magnetic>
           </div>
         </section>
-        <div className="shell">
-          <Reader
-            selection={selection}
-            onSelect={onSelect}
-            feed={news.data}
-            loading={news.loading}
-            error={news.error}
-            refresh={news.refresh}
-            status={feedStatus}
-            now={now}
-          />
-        </div>
       </main>
       <footer className="site-footer shell">
         <div className="footer-grid">
           <div>
             <a href="/" className="wordmark">
-              <Braces size={24} strokeWidth={1.5} />
+              <NewsMark />
               <span>
                 news-api<span className="accent-dot">.</span>
               </span>
@@ -370,10 +318,11 @@ export default function NewsPortal() {
             <a href={STATUS_URL} target="_blank" rel="noopener noreferrer">
               Live health manifest <ArrowUpRight size={14} />
             </a>
+            <a href="/ASSET-LICENSES.txt" target="_blank" rel="noopener noreferrer">
+              Paper credits and licenses <ArrowUpRight size={14} />
+            </a>
             <a
-              href="https://github.com/pranav256/news-api/issues"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="mailto:pranav628@proton.me?subject=news-api%20issue"
             >
               Report an issue <ArrowUpRight size={14} />
             </a>
@@ -386,6 +335,6 @@ export default function NewsPortal() {
           </a>
         </div>
       </footer>
-    </MotionConfig>
+    </>
   );
 }

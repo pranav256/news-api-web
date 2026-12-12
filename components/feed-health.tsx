@@ -119,10 +119,12 @@ export default function FeedHealth({
               <span className="metric-value">{total?.toLocaleString('en-GB') ?? '—'}</span>
               <span>Published articles</span>
             </div>
-            <div className="health-metric">
-              <span className="metric-value">{data.retained ?? '—'}</span>
-              <span>Previous feeds retained</span>
-            </div>
+            {Boolean(data.retained && data.retained > 0) && (
+              <div className="health-metric">
+                <span className="metric-value">{data.retained}</span>
+                <span>Feeds kept after a failed refresh</span>
+              </div>
+            )}
             <div
               className="run-status"
               data-connected={Boolean(checkedAt && !error && now - Date.parse(checkedAt) < 90000)}
@@ -273,12 +275,12 @@ export default function FeedHealth({
                     onClick={() => {
                       onSelect({ country: selected.country, category: selected.category });
                       const url = new URL(window.location.href);
-                      url.hash = 'reader';
+                       url.hash = 'docs';
                       window.history.replaceState(window.history.state, '', url);
-                      document.getElementById('reader')?.scrollIntoView();
+                       document.getElementById('docs')?.scrollIntoView();
                     }}
                   >
-                    Read this feed
+                    Explore this feed
                   </SidebarItem>
                 </SidebarFooter>
               </Sidebar>

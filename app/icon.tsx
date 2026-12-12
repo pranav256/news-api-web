@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import NewsMark from '@/components/news-mark';
 
 export const size = { width: 32, height: 32 };
 export const contentType = 'image/png';
@@ -13,31 +14,12 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#262923',
+          background: '#1b1916',
           borderRadius: 6,
           padding: 4,
         }}
       >
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-            border: '2px solid #f7f4ee',
-            borderRadius: 4,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: 3,
-            background: '#1f1d1a',
-          }}
-        >
-          <div style={{ height: 2, width: '100%', background: '#f7f4ee', borderRadius: 1 }} />
-          <div style={{ height: 2, width: '60%', background: '#a34e32', borderRadius: 1 }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ height: 2, width: '45%', background: '#a8a29e', borderRadius: 1 }} />
-            <div style={{ width: 4, height: 4, background: '#a34e32', borderRadius: 1 }} />
-          </div>
-        </div>
+        <NewsMark size={24} color="#d49e74" />
       </div>
     ),
     { ...size },

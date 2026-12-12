@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ArrowUpRight, Braces, Check, ChevronDown } from 'lucide-react';
 import { CopyButton, Segmented } from '@/components/controls';
 import { Card } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import {
   CATEGORIES,
   COUNTRIES,
@@ -35,14 +35,17 @@ export function ApiReference({
   feed,
   loading,
   error,
+  refresh,
 }: {
   selection: Selection;
   onSelect: (value: Partial<Selection>) => void;
   feed: NewsFeed | null;
   loading: boolean;
   error: string | null;
+  refresh: () => void;
 }) {
   const [language, setLanguage] = useState<Language | 'response'>('javascript');
+  const tabsId = useId();
   const url = endpoint(selection);
   const code = (value: Language | 'response') =>
     value === 'response' ? (feed?.preview ?? '') : snippet(value, url);
@@ -54,7 +57,7 @@ export function ApiReference({
       <div className="section-heading">
         <div>
           <h2 id="api-title">
-            Your next project starts here<span>.</span>
+            Your next feed<span>.</span>
           </h2>
           <p>Select a feed. Copy the code. Make it your own.</p>
         </div>
@@ -138,32 +141,36 @@ export function ApiReference({
             </a>
             <CopyButton value={url} label="Copy URL" />
           </div>
-          <Tabs
-            value={language}
-            onValueChange={(value) => setLanguage(value as Language | 'response')}
-            className="code-window"
-          >
+          <div className="code-window">
             <div className="code-toolbar">
-              <TabsList aria-label="Code language">
+              <div role="tablist" aria-label="Code language" data-slot="tabs-list" onKeyDown={(event) => {
+                const index = languages.findIndex((item) => item.value === language);
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? languages.length - 1 : event.key === 'ArrowRight' ? (index + 1) % languages.length : event.key === 'ArrowLeft' ? (index - 1 + languages.length) % languages.length : null;
+                if (next === null) return;
+                event.preventDefault();
+                setLanguage(languages[next].value);
+                document.getElementById(`${tabsId}-${languages[next].value}`)?.focus();
+              }}>
                 {languages.map((item) => (
-                  <TabsTrigger key={item.value} value={item.value}>
+                  <Button key={item.value} variant="ghost" role="tab" data-slot="tabs-trigger" id={`${tabsId}-${item.value}`}
+                    aria-controls={`${tabsId}-${item.value}-panel`} aria-selected={language === item.value} tabIndex={language === item.value ? 0 : -1}
+                    onClick={() => setLanguage(item.value)}>
                     {item.label}
-                  </TabsTrigger>
+                  </Button>
                 ))}
-              </TabsList>
-              {(language !== 'response' || feed) && (
-                <CopyButton
-                  value={code(language)}
-                  label={language === 'response' ? 'Copy JSON' : 'Copy code'}
-                />
-              )}
+              </div>
+              <CopyButton
+                value={code(language)}
+                disabled={language === 'response' && !feed}
+                label={language === 'response' ? 'Copy JSON' : 'Copy code'}
+              />
             </div>
             {languages.map((item) => (
-              <TabsContent key={item.value} value={item.value}>
+              <div key={item.value} role="tabpanel" data-slot="tabs-content" id={`${tabsId}-${item.value}-panel`} aria-labelledby={`${tabsId}-${item.value}`} hidden={language !== item.value}>
                 {item.value === 'response' && !feed ? (
                   <div className="response-state" role="status">
                     {error
-                      ? 'The response is unavailable. Refresh the live edition to try again.'
+                      ? 'The response is unavailable. Use Refresh feed to try again.'
                       : 'Fetching the selected public feed…'}
                   </div>
                 ) : (
@@ -185,16 +192,18 @@ export function ApiReference({
                     </code>
                   </pre>
                 )}
-              </TabsContent>
+              </div>
             ))}
-          </Tabs>
+          </div>
           <div className="code-footer">
             <span className={`live-dot ${error ? 'warning-dot' : ''}`} />
             {language === 'response'
               ? 'Live response preview: first visible article. Original feed counts are preserved.'
               : 'Fetched directly from raw.githubusercontent.com.'}
             {loading && feed && <span>Refreshing…</span>}
+            <Button variant="ghost" size="sm" disabled={loading} onClick={refresh} aria-busy={loading}>Refresh feed</Button>
           </div>
+          {error && <p className="api-error" role="alert">{error} {feed ? 'Showing the last loaded response. ' : ''}Code examples and endpoint links are still available. <Button variant="ghost" onClick={refresh} disabled={loading}>Try again</Button></p>}
         </div>
       </Card>
       <div className="api-notes">
