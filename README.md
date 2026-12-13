@@ -2,6 +2,8 @@
 
 A developer portal for [pranav256/news-api](https://github.com/pranav256/news-api), with a dedicated [24x7 reader](https://24x7.vercel.app) for reading and saving stories.
 
+The hero includes a native WebGPU point globe with pause/resume. It pauses offscreen, uses an SVG fallback when the GPU is unavailable, and stays static with reduced motion enabled.
+
 [Live website](https://news-api-live.vercel.app) · [Reference reader](https://24x7.vercel.app) · [Data repository](https://github.com/pranav256/news-api)
 
 ## Development

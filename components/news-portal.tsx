@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUpRight, GitBranch, Github, Globe2, Menu, Rss, X } from
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/controls';
 import NewsMark from '@/components/news-mark';
+import FeedOrbit from '@/components/feed-orbit';
 import { ApiReference } from '@/components/api-reference';
 import FeedHealth from '@/components/feed-health';
 import { useResource } from '@/hooks/use-resource';
@@ -180,6 +181,7 @@ export default function NewsPortal() {
               </div>
             </div>
           </div>
+          <FeedOrbit />
         </section>
         <div className="shell">
           <ApiReference
