@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
+import { Analytics } from '@vercel/analytics/next';
 import './site.css';
 
 const inter = localFont({
@@ -107,6 +109,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <Analytics />
+        <Script
+          src="https://vercel-analytics-dashboard-gamma.vercel.app/pulse.js"
+          data-site="news-api-web"
+          data-project-id="prj_8jOMf8nXunlUvjJsRB15ER08J7kr"
+          strategy="afterInteractive"
+        />
         <noscript>
           <p style={{ padding: '24px' }}>
             Enable JavaScript to read the live news feeds. You can also{' '}
